@@ -104,4 +104,32 @@ public class Student
         _exams = allExams;
     }
 
+    public override string ToString()
+    {
+        string text = FormatDetails() + Environment.NewLine + "Экзамены";
+        if (_exams.Length == 0)
+        {
+            return text + Environment.NewLine + "Список пуст.";
+        }
+
+        string[] examLines = new string[_exams.Length];
+        for (int i = 0; i < _exams.Length; i++)
+        {
+            examLines[i] = _exams[i].ToString();
+        }
+
+        return text + Environment.NewLine + string.Join(Environment.NewLine, examLines);
+    }
+
+    public virtual string ToShortString()
+    {
+        return FormatDetails() + Environment.NewLine + $"Средний балл - {AverageGrade:F2}";
+    }
+
+    private string FormatDetails()
+    {
+        return $"Студент - {_person}{Environment.NewLine}" +
+               $"Форма обучения - {_education}{Environment.NewLine}" +
+               $"Номер группы - {_groupNumber}";
+    }
 }
