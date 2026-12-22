@@ -61,4 +61,47 @@ public class Student
             _exams = value;
         }
     }
+
+    public double AverageGrade
+    {
+        get
+        {
+            if (_exams.Length == 0)
+            {
+                return 0;
+            }
+
+            long sum = 0;
+            foreach (Exam exam in _exams)
+            {
+                sum += exam.Grade;
+            }
+
+            return (double)sum / _exams.Length;
+        }
+    }
+
+    public bool this[Education education]
+    {
+        get { return _education == education; }
+    }
+
+    public void AddExams(params Exam[] exams)
+    {
+        if (exams == null)
+        {
+            throw new ArgumentNullException(nameof(exams));
+        }
+
+        if (exams.Length == 0)
+        {
+            return;
+        }
+
+        Exam[] allExams = new Exam[_exams.Length + exams.Length];
+        Array.Copy(_exams, allExams, _exams.Length);
+        Array.Copy(exams, 0, allExams, _exams.Length, exams.Length);
+        _exams = allExams;
+    }
+
 }
