@@ -1,10 +1,10 @@
 namespace GP_SK1;
 
-public class Person
+public class Person : IDateAndCopy
 {
-    private string _firstName;
-    private string _lastName;
-    private DateTime _birthDate;
+    protected string _firstName;
+    protected string _lastName;
+    protected DateTime _birthDate;
 
     public Person() : this("Иван", "Иванов", new DateTime(2005, 1, 1))
     {
@@ -53,4 +53,40 @@ public class Person
         $"{_firstName} {_lastName}, дата рождения — {_birthDate:dd.MM.yyyy}";
 
     public virtual string ToShortString() => $"{_firstName} {_lastName}";
+
+    public DateTime Date
+    {
+        get => BirthDate;
+        set => BirthDate = value;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is not Person person || GetType() != person.GetType())
+            return false;
+
+        return _firstName == person._firstName
+            && _lastName == person._lastName
+            && _birthDate == person._birthDate;
+    }
+
+    public static bool operator ==(Person? p1, Person? p2)
+    {
+        return object.Equals(p1, p2);
+    }
+
+    public static bool operator !=(Person? p1, Person? p2)
+    {
+        return !(p1 == p2);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(_firstName, _lastName, _birthDate);
+    }
+
+    public virtual object DeepCopy()
+    {
+        return new Person(_firstName, _lastName, _birthDate);
+    }
 }
