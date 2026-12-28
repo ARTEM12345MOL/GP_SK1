@@ -1,39 +1,40 @@
+using System.Collections;
+
 namespace GP_SK1;
 
-public class Student
+public class Student : Person
 {
-    private Person _person;
     private Education _education;
     private int _groupNumber;
-    private Exam[] _exams;
+    private ArrayList _tests;
+    private ArrayList _exams;
 
-    public Student() : this(new Person(), Education.Specialist, 101)
+    public Student() : this(new Person(), Education.Specialist, 491)
     {
     }
 
     public Student(Person person, Education education, int groupNumber)
     {
-        if (person == null)
-        {
-            throw new ArgumentNullException(nameof(person));
-        }
-
-        _person = person;
+        Person = person;
         _education = education;
         _groupNumber = groupNumber;
-        _exams = new Exam[0];
+        _tests = new ArrayList();
+        _exams = new ArrayList();
     }
 
     public Person Person
     {
-        get { return _person; }
+        get { return new Person(_firstName, _lastName, _birthDate); }
         set
         {
             if (value == null)
             {
                 throw new ArgumentNullException(nameof(value));
             }
-            _person = value;
+
+            _firstName = value.FirstName;
+            _lastName = value.LastName;
+            _birthDate = value.BirthDate;
         }
     }
 
@@ -49,7 +50,21 @@ public class Student
         set { _groupNumber = value; }
     }
 
-    public Exam[] Exams
+    public ArrayList Tests
+    {
+        get { return _tests; }
+        set
+        {
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+
+            _tests = value;
+        }
+    }
+
+    public ArrayList Exams
     {
         get { return _exams; }
         set
@@ -58,6 +73,7 @@ public class Student
             {
                 throw new ArgumentNullException(nameof(value));
             }
+
             _exams = value;
         }
     }
@@ -66,7 +82,7 @@ public class Student
     {
         get
         {
-            if (_exams.Length == 0)
+            if (_exams.Count == 0)
             {
                 return 0;
             }
@@ -77,7 +93,7 @@ public class Student
                 sum += exam.Grade;
             }
 
-            return (double)sum / _exams.Length;
+            return (double)sum / _exams.Count;
         }
     }
 
@@ -93,42 +109,58 @@ public class Student
             throw new ArgumentNullException(nameof(exams));
         }
 
-        if (exams.Length == 0)
+        _exams.AddRange(exams);
+    }
+
+    public void AddTests(params Test[] tests)
+    {
+        if (tests == null)
         {
-            return;
+            throw new ArgumentNullException(nameof(tests));
         }
 
-        Exam[] allExams = new Exam[_exams.Length + exams.Length];
-        Array.Copy(_exams, allExams, _exams.Length);
-        Array.Copy(exams, 0, allExams, _exams.Length, exams.Length);
-        _exams = allExams;
+        _tests.AddRange(tests);
     }
 
     public override string ToString()
     {
-        string text = FormatDetails() + Environment.NewLine + "Экзамены";
-        if (_exams.Length == 0)
+        string text = FormatDetails() + Environment.NewLine + "Зачеты:";
+        if (_tests.Count == 0)
         {
-            return text + Environment.NewLine + "Список пуст.";
+            text += Environment.NewLine + "Список пуст.";
+        }
+        else
+        {
+            foreach (Test test in _tests)
+            {
+                text += Environment.NewLine + test;
+            }
         }
 
-        string[] examLines = new string[_exams.Length];
-        for (int i = 0; i < _exams.Length; i++)
+        text += Environment.NewLine + "Экзамены:";
+        if (_exams.Count == 0)
         {
-            examLines[i] = _exams[i].ToString();
+            text += Environment.NewLine + "Список пуст.";
+        }
+        else
+        {
+            foreach (Exam exam in _exams)
+            {
+                text += Environment.NewLine + exam;
+            }
         }
 
-        return text + Environment.NewLine + string.Join(Environment.NewLine, examLines);
+        return text;
     }
 
-    public virtual string ToShortString()
+    public override string ToShortString()
     {
         return FormatDetails() + Environment.NewLine + $"Средний балл - {AverageGrade:F2}";
     }
 
     private string FormatDetails()
     {
-        return $"Студент - {_person}{Environment.NewLine}" +
+        return $"Студент - {base.ToString()}{Environment.NewLine}" +
                $"Форма обучения - {_education}{Environment.NewLine}" +
                $"Номер группы - {_groupNumber}";
     }
