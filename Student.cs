@@ -17,7 +17,7 @@ public class Student : Person
     {
         Person = person;
         _education = education;
-        _groupNumber = groupNumber;
+        GroupNumber = groupNumber;
         _tests = new ArrayList();
         _exams = new ArrayList();
     }
@@ -47,7 +47,16 @@ public class Student : Person
     public int GroupNumber
     {
         get { return _groupNumber; }
-        set { _groupNumber = value; }
+        set
+        {
+            if (value <= 100 || value > 599)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value),
+                    "Номер группы должен быть от 101 до 599.");
+            }
+
+            _groupNumber = value;
+        }
     }
 
     public ArrayList Tests
@@ -156,6 +165,19 @@ public class Student : Person
     public override string ToShortString()
     {
         return FormatDetails() + Environment.NewLine + $"Средний балл - {AverageGrade:F2}";
+    }
+
+    public override object DeepCopy()
+    {
+        Student copy = new Student(Person, _education, _groupNumber);
+
+        foreach (Exam exam in _exams)
+            copy._exams.Add((Exam)exam.DeepCopy());
+
+        foreach (Test test in _tests)
+            copy._tests.Add(new Test(test.Subject, test.IsPassed));
+
+        return copy;
     }
 
     private string FormatDetails()
